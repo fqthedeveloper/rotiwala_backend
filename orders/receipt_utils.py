@@ -429,6 +429,8 @@ def generate_receipt_text(order, bill_type='standard'):
         name = item.item_name[:25].ljust(25)
         total = f"₹{line_total:.2f}".rjust(10)
         lines.append(f'{qty} x {name} {f"₹{price_per:.2f}".rjust(10)} {total}')
+        if getattr(item, 'note', None):
+            lines.append(f'    * {item.note}')
     lines.append('')
     lines.append(dashed)
     lines.append('')
@@ -450,8 +452,16 @@ def generate_receipt_text(order, bill_type='standard'):
         'upi': 'UPI',
         'credit': 'CREDIT (UDHAAR)',
         'parts': 'SPLIT / PART PAYMENT',
+        'pending': 'PENDING',
     }.get(pm, pm.upper())
     lines.append(f'Payment    : {pm_display}')
+    if pm == 'parts' and isinstance(getattr(order, 'payment_parts', None), dict):
+        p = order.payment_parts
+        parts_str = ', '.join(
+            f"{k.upper()} ₹{v}" for k, v in p.items() if float(v or 0) > 0
+        )
+        if parts_str:
+            lines.append(f'Split      : {parts_str}')
     lines.append(f'Status     : {order.payment_status.upper()}')
 
     if is_delivery:
@@ -484,6 +494,7 @@ def generate_receipt_data(order, bill_type='standard'):
             'discount_amount': float(item.discount_amount or 0),
             'final_price': float(item.final_price or item.total_price),
             'original_price': float(item.original_price or item.total_price),
+            'note': getattr(item, 'note', '') or '',
         })
 
     is_delivery = getattr(order, 'delivery_option', None) == 'delivery'

@@ -22,6 +22,7 @@ class Order(models.Model):
         ("upi", "UPI On Shop"),
         ("credit", "Credit"),
         ("parts", "Split / Part Payment"),
+        ("pending", "Pending"),
     )
 
     PAYMENT_STATUS = (
@@ -125,6 +126,36 @@ class Order(models.Model):
         blank=True,
         default="NOW",
         help_text="Prep timing selected at POS (e.g. NOW, 15 Min, or scheduled time)"
+    )
+
+    payment_parts = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="4-way split amounts: cash, upi, credit, pending"
+    )
+
+    discount_type = models.CharField(
+        max_length=20,
+        blank=True,
+        default="none",
+        help_text="Manual POS discount type: none, percent, flat, coupon"
+    )
+
+    discount_value = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    coupon_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    is_held = models.BooleanField(
+        default=False,
+        help_text="True when saved as Held KOT in Fast Billing POS"
     )
 
     status = models.CharField(
@@ -397,6 +428,20 @@ class OrderItem(models.Model):
         max_length=20,
         choices=Order.PROMOTION_TYPES,
         default="none"
+    )
+
+    note = models.TextField(
+        blank=True,
+        default="",
+        help_text="Item-wise cooking note for KOT"
+    )
+
+    custom_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Overridden per-item rate in Fast Billing POS"
     )
 
     def __str__(self):

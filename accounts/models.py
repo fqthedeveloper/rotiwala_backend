@@ -95,6 +95,18 @@ class CustomerProfile(models.Model):
         default=False
     )
 
+    customer_code = models.CharField(
+        max_length=20,
+        blank=True,
+        default="",
+        help_text="Auto-generated customer code e.g. RK2612"
+    )
+
+    is_favorite = models.BooleanField(
+        default=False,
+        help_text="Marked as favourite in Walk-In POS customer picker"
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )

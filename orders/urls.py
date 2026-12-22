@@ -1,6 +1,14 @@
 from django.urls import path
 from django.http import HttpResponse
 from .views import *
+from .pos_views import (
+    WalkInPOSMetaView,
+    WalkInPOSContactsView,
+    WalkInPOSContactToggleFavView,
+    WalkInPOSHistoryView,
+    WalkInPOSPlaceView,
+    WalkInPOSCancelView,
+)
 
 urlpatterns = [
     # Root path for orders (optional, can return a message or redirect)
@@ -49,6 +57,14 @@ urlpatterns = [
     path('walkin/order/<int:pk>/add-item/', AddPlacedOrderItemView.as_view(), name='add-placed-order-item'),
     path('walkin/order/item/<int:pk>/', UpdatePlacedOrderItemView.as_view(), name='update-placed-order-item'),
     path('walkin/order/item/<int:pk>/delete/', DeletePlacedOrderItemView.as_view(), name='delete-placed-order-item'),
+
+    # Fast Billing POS endpoints
+    path('walkin/pos/meta/', WalkInPOSMetaView.as_view(), name='walkin-pos-meta'),
+    path('walkin/pos/contacts/', WalkInPOSContactsView.as_view(), name='walkin-pos-contacts'),
+    path('walkin/pos/contacts/<int:pk>/toggle-fav/', WalkInPOSContactToggleFavView.as_view(), name='walkin-pos-contact-toggle-fav'),
+    path('walkin/pos/history/', WalkInPOSHistoryView.as_view(), name='walkin-pos-history'),
+    path('walkin/pos/place/', WalkInPOSPlaceView.as_view(), name='walkin-pos-place'),
+    path('walkin/pos/<int:pk>/cancel/', WalkInPOSCancelView.as_view(), name='walkin-pos-cancel'),
     
     # Receipt endpoints
     path('receipt/<int:pk>/', GenerateReceiptView.as_view(), name='generate-receipt'),
